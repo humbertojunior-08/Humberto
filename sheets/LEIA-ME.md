@@ -3,7 +3,34 @@
 Tudo fica numa planilha do Google, e o próprio Google publica as telas do jogo de graça.
 Não precisa de servidor, Supabase nem computador ligado.
 
-## Instalação (uns 10 minutos, uma vez só)
+## Jeito rápido: publicar com o clasp (recomendado)
+
+Precisa do [Node.js](https://nodejs.org) instalado e do [Git](https://git-scm.com).
+No seu computador, rode:
+
+```bash
+git clone -b claude/gracious-faraday-3egysd https://github.com/humbertojunior-08/Humberto.git
+cd Humberto/sheets
+```
+
+Depois:
+
+- **Windows (PowerShell):** `powershell -ExecutionPolicy Bypass -File publicar.ps1`
+- **Mac/Linux:** `bash publicar.sh`
+
+O script:
+1. abre a página para você **ligar a API do Apps Script** (uma vez só);
+2. pede a **senha do apresentador**;
+3. abre o navegador para você **entrar na conta Google** (uma vez só);
+4. cria a planilha **Bingo IBGS** no seu Drive, envia os arquivos e publica o app;
+5. mostra os **3 links** (jogadores, apresentador e cartaz com QR code).
+
+No fim, abra o link do apresentador **uma vez** e autorize o acesso. Se aparecer
+"O Google não verificou este app", clique em **Avançado → Acessar Bingo IBGS** (é o seu próprio script).
+
+Para atualizar depois de mudar algo, é só rodar o script de novo: os links continuam os mesmos.
+
+## Instalação manual, sem clasp (uns 10 minutos, uma vez só)
 
 1. Abra o [Google Sheets](https://sheets.new) e crie uma planilha em branco. Dê o nome **Bingo IBGS**.
 2. No menu, vá em **Extensões → Apps Script**.

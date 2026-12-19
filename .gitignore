@@ -1,2 +1,5 @@
 node_modules/
 state.json
+sheets/.clasp.json
+sheets/.deployment-id
+sheets/*.js
