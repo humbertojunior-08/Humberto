@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<base target="_top">
+<meta name="theme-color" content="#2a2e27">
+<title>Bingo — Apresentador</title>
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap" as="style" onload="this.rel='stylesheet'">
+<style>
+  :root{ --bg:#2a2e27; --bg2:#4b5245; --panel:#23271f; --yellow:#e3c27a; --muted:#b9bcae; --line:#6b7262; }
+  *{box-sizing:border-box}
+  html{background:var(--bg)}
+  html,body{margin:0;min-height:100%;background:radial-gradient(120% 90% at 50% 0%,var(--bg2),var(--bg)) fixed;color:#fff;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  .hide{display:none!important}
+  .logo,header .t,#big .t,.ball b,.ball small{font-family:"Playfair Display",Georgia,"Times New Roman",serif}
+  .mark{width:64px;height:64px;border-radius:50%}
+  #login .mark{width:120px;height:120px;margin-bottom:10px}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:10px 16px;font-weight:800;background:#f5f3ec;color:#2f3429}
+  button:disabled{opacity:.45;cursor:default}
+  button.y{background:var(--yellow);color:#2f2a1a}
+  button.ghost{background:transparent;color:#fff;border:2px solid var(--line)}
+  button.red{background:#b8735a;color:#fff}
+  input,select{font:inherit;padding:10px 12px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:#fff;outline:none}
+  input:focus{border-color:var(--yellow)}
+
+  /* login */
+  #login{min-height:100vh;display:grid;place-items:center;text-align:center}
+  #login .box{width:min(340px,90vw)}
+  #login h1{color:var(--yellow);letter-spacing:.18em;text-transform:uppercase;font-size:16px}
+  #login input{width:100%;text-align:center;font-size:20px;margin:14px 0 10px}
+  #login button{width:100%;font-size:18px;padding:14px}
+  #lerr{color:#ff8b8b;min-height:22px;margin-top:8px}
+
+  /* layout */
+  #app{padding:16px 20px 24px;display:grid;gap:16px;grid-template-columns:minmax(300px,380px) 1fr;max-width:1500px;margin:0 auto}
+  header{grid-column:1/-1;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+  .logo{font-size:40px;font-weight:900;letter-spacing:.04em;line-height:1}
+  .logo span:nth-child(1){color:#6f8a9a}.logo span:nth-child(2){color:#b8735a}.logo span:nth-child(3){color:#c9a14a}.logo span:nth-child(4){color:#7f9a6b}.logo span:nth-child(5){color:#a7768a}
+  header .t{font-size:24px;font-weight:800}
+  header .join{margin-left:auto;text-align:right;color:var(--muted);font-size:14px}
+  .qrbox{background:#fff;padding:8px;border-radius:12px;width:150px;height:150px}
+  .qrbox svg{display:block;width:100%;height:100%}
+  header .join b{display:block;color:#fff;font-size:22px;letter-spacing:.02em}
+  .panel{background:var(--panel);border-radius:18px;padding:16px}
+  .panel h2{margin:0 0 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
+
+  /* bola */
+  .stage{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
+  .ball{width:min(260px,60vw);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;line-height:1;
+    background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 7%,var(--c,#334) 30%);color:#111;font-weight:900;
+    border:6px solid rgba(0,0,0,.18);box-shadow:0 18px 40px rgba(0,0,0,.45)}
+  .ball small{display:block;font-size:34px;letter-spacing:.12em}
+  .ball b{font-size:110px}
+  .ball.empty{color:#fff8}
+  .ball.spin{animation:spin .35s linear infinite}
+  .ball.pop{animation:pop .5s ease-out}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+  #st{color:var(--muted);min-height:22px}
+  #drawBtn{font-size:22px;padding:18px 28px;width:100%}
+  .kbd{font-size:12px;color:var(--muted)}
+  .pend{background:#3a3524;border:2px solid var(--yellow);border-radius:14px;padding:12px;width:100%;text-align:left}
+  .pend .q{font-weight:800;margin-bottom:8px}
+  .pend button{margin:6px 6px 0 0}
+
+  /* painel de números */
+  .board{display:grid;grid-template-columns:44px repeat(15,minmax(0,1fr));gap:6px}
+  .bl{display:grid;place-items:center;border-radius:10px;font-weight:900;font-size:22px;color:#fff}
+  .n{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(12px,1.35vw,22px);background:#363c32;color:#8a9080;transition:all .3s}
+  .n.on{background:var(--c);color:#111;box-shadow:0 0 0 2px rgba(255,255,255,.25)}
+  .n.last{outline:4px solid #fff;outline-offset:2px;transform:scale(1.12)}
+  .count{color:var(--muted);font-size:14px;margin-top:10px}
+
+  /* prêmios */
+  .prizes{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px}
+  .pz{background:#363c32;border-radius:12px;padding:10px 12px}
+  .pz .l{font-weight:800}
+  .pz .w{color:var(--muted);font-size:14px;margin-top:3px}
+  .pz.won{background:#7f9a6b33;box-shadow:inset 0 0 0 2px #7f9a6b}
+  .pz.won .w{color:#fff}
+  .pz.tr{opacity:.6}
+
+  /* feed */
+  #feed{display:flex;flex-direction:column;gap:6px;max-height:220px;overflow:auto;font-size:14px}
+  #feed div{background:#363c32;border-radius:10px;padding:8px 10px}
+  #feed .w{background:#e3c27a26;border-left:4px solid var(--yellow)}
+
+  /* jogadores e controles */
+  details{background:var(--panel);border-radius:18px;padding:12px 16px}
+  summary{cursor:pointer;font-weight:800}
+  .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:6px;margin-top:10px}
+  .pl{display:flex;align-items:center;gap:8px;background:#363c32;border-radius:10px;padding:6px 8px;font-size:14px}
+  .pl span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .pl button{padding:4px 8px;font-size:12px;border-radius:8px}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .row label{display:flex;gap:6px;align-items:center}
+  .side{display:flex;flex-direction:column;gap:16px}
+  .main{display:flex;flex-direction:column;gap:16px;min-width:0}
+  .bottom{grid-column:1/-1;display:flex;flex-direction:column;gap:12px}
+  #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#fff;color:#2f3429;border-radius:14px;padding:12px 18px;font-weight:800;box-shadow:0 8px 24px rgba(0,0,0,.45);z-index:20}
+  #big{position:fixed;inset:0;background:rgba(28,31,26,.9);display:grid;place-items:center;text-align:center;z-index:15;padding:24px}
+  #big .t{font-size:clamp(40px,7vw,96px);font-weight:900;color:var(--yellow);line-height:1.05}
+  #big p{font-size:clamp(22px,3vw,40px);margin:16px 0 28px;font-weight:700}
+  canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:16}
+  #conn{position:fixed;top:6px;right:8px;font-size:12px;color:#ff8b8b}
+  @media (max-width:900px){ #app{grid-template-columns:1fr} .ball b{font-size:80px} }
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="conn" class="hide">reconectando…</div>
+
+<section id="login">
+  <div class="box">
+    <img class="mark" src="<?!= include('Logo') ?>" alt="">
+    <div class="logo"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+    <h1>Painel do apresentador</h1>
+    <form id="lf"><input id="pin" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off"><button class="y">Entrar</button></form>
+    <div id="lerr"></div>
+  </div>
+</section>
+
+<div id="app" class="hide">
+  <header>
+    <img class="mark" src="<?!= include('Logo') ?>" alt="">
+    <div class="logo"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+    <div class="t" id="title"></div>
+    <div class="join">📱 Aponte a câmera para entrar<b id="url"></b><span id="np"></span></div>
+    <div class="qrbox" id="qrBox" title="QR code para entrar"></div>
+  </header>
+
+  <div class="side">
+    <div class="panel stage">
+      <div class="ball empty" id="ball"><span>—</span></div>
+      <div id="st"></div>
+      <div id="pend" class="pend hide"></div>
+      <button class="y" id="drawBtn">🎱 Sortear bola</button>
+      <div class="kbd">Atalho: barra de espaço</div>
+    </div>
+    <div class="panel">
+      <h2>Acontecimentos</h2>
+      <div id="feed"></div>
+    </div>
+  </div>
+
+  <div class="main">
+    <div class="panel">
+      <h2>Bolas sorteadas</h2>
+      <div class="board" id="board"></div>
+      <div class="count"><span id="cnt">0</span>/75 bolas</div>
+    </div>
+    <div class="panel">
+      <h2>Prêmios</h2>
+      <div class="prizes" id="prizes"></div>
+    </div>
+  </div>
+
+  <div class="bottom">
+    <details>
+      <summary>👥 Jogadores (<span id="pc">0</span>)</summary>
+      <div class="plist" id="plist"></div>
+    </details>
+    <details>
+      <summary>⚙️ Configurações e controle do jogo</summary>
+      <div class="row">
+        <label>Nome do evento <input id="cTitle" maxlength="40"></label>
+        <button class="ghost" id="saveTitle">Salvar nome</button>
+      </div>
+      <div class="row">
+        <label>Linha ou coluna: <input type="number" id="cLines" min="0" max="20" style="width:80px"> prêmios</label>
+        <label>Cartela cheia: <input type="number" id="cFull" min="1" max="20" style="width:80px"> prêmios</label>
+        <button class="ghost" id="saveCfg">Aplicar prêmios</button>
+      </div>
+      <div class="row kbd">Os prêmios só podem mudar antes da primeira bola. Qualquer linha ou coluna completa leva o próximo prêmio em aberto. Cada pessoa leva no máximo uma linha/coluna e ainda pode concorrer à cartela cheia.</div>
+      <div class="row">
+        <button class="ghost" id="newGame">🔄 Novo jogo (mesmos jogadores, cartelas novas)</button>
+        <button class="ghost" id="endGame">⏹ Encerrar jogo</button>
+        <button class="red" id="reset">🗑 Zerar tudo (remove jogadores)</button>
+        <a href="<?= appUrl ?>?p=qr" target="_blank"><button class="ghost" type="button">🖨 Cartaz com QR code</button></a>
+      </div>
+    </details>
+  </div>
+</div>
+
+<div id="big" class="hide"><div><div class="t" id="bigT"></div><p id="bigP"></p><button class="y" id="bigB">Continuar</button></div></div>
+<div id="toast" class="hide"></div>
+
+<?!= include('Qrcode') ?>
+<script>
+const LET = 'BINGO', COL = ['#6f8a9a', '#b8735a', '#c9a14a', '#7f9a6b', '#a7768a'];
+const $ = (id) => document.getElementById(id);
+const colorOf = (n) => COL[Math.min(4, Math.floor((n - 1) / 15))];
+const letterOf = (n) => LET[Math.min(4, Math.floor((n - 1) / 15))];
+const LS = (() => { try { localStorage.setItem('_t', '1'); return localStorage; } catch (e) { const m = {}; return { getItem: (k) => (k in m ? m[k] : null), setItem: (k, v) => { m[k] = String(v); }, removeItem: (k) => { delete m[k]; } }; } })();
+const APP_URL = <?!= JSON.stringify(appUrl) ?>;
+let pin = LS.getItem('bingo_pin') || '', S = null, H = null, seenEv = -1, lastLen = -1, gameId = null;
+
+// ---------- login ----------
+$('lf').onsubmit = (e) => { e.preventDefault(); pin = $('pin').value.trim(); ver = null; $('lerr').textContent = 'Conectando…'; clearTimeout(pollT); poll(); };
+// a planilha é consultada a cada 1,5 s; só vem dado novo quando algo mudou
+const call = (fn, ...a) => new Promise((ok, no) => google.script.run.withSuccessHandler(ok).withFailureHandler(no)[fn](...a));
+let ver = null, pollT = null, busy = false, spinning = false;
+async function poll() {
+  if (busy) return; busy = true;
+  try {
+    const r = await call('apiHost', pin, ver);
+    $('conn').classList.add('hide');
+    if (r && r.erro) { busy = false; H = null; $('app').classList.add('hide'); $('login').classList.remove('hide'); $('lerr').textContent = r.erro; LS.removeItem('bingo_pin'); return; }
+    apply(r);
+  } catch (e) { if (H) $('conn').classList.remove('hide'); else $('lerr').textContent = 'Sem conexão. Tente de novo.'; }
+  busy = false;
+  pollT = setTimeout(poll, 1500);
+}
+function apply(r) {
+  if (!r || r.erro || (S && r.state.v <= S.v && H)) return;
+  if (!H) { LS.setItem('bingo_pin', pin); $('login').classList.add('hide'); $('app').classList.remove('hide'); $('lerr').textContent = ''; }
+  H = r.host; S = r.state; ver = S.v;
+  if (gameId !== S.gameId) { gameId = S.gameId; seenEv = S.events.length; lastLen = S.balls.length; $('cTitle').value = S.title; }
+  render(); processEvents();
+}
+async function act(name, data) {
+  try {
+    const d = await call('apiAcao', pin, name, data || {});
+    if (d && d.erro) toast(d.erro);
+  } catch (e) { toast('Sem conexão com a planilha'); }
+  try { apply(await call('apiHost', pin, null)); } catch (e) {}
+}
+async function sortear() {
+  if (!canDraw()) return;
+  spinning = true; render();
+  await new Promise((r) => setTimeout(r, 1800));
+  await act('draw');
+  spinning = false; render();
+}
+
+// ---------- controles ----------
+const canDraw = () => S && !spinning && !S.pending && S.phase !== 'ended' && S.balls.length < 75;
+$('drawBtn').onclick = () => sortear();
+document.addEventListener('keydown', (e) => {
+  if (e.code !== 'Space' || /INPUT|SELECT|TEXTAREA|BUTTON/.test(document.activeElement.tagName)) return;
+  e.preventDefault();
+  if (!$('big').classList.contains('hide')) { $('big').classList.add('hide'); return; }
+  sortear();
+});
+$('bigB').onclick = () => $('big').classList.add('hide');
+$('saveTitle').onclick = () => act('config', { title: $('cTitle').value });
+$('saveCfg').onclick = () => act('config', { cfg: { lines: Number($('cLines').value), full: Number($('cFull').value) } });
+$('newGame').onclick = () => { if (confirm('Começar um novo jogo? Todos continuam na sala e recebem cartelas novas.')) act('newgame'); };
+$('endGame').onclick = () => { if (confirm('Encerrar o jogo agora?')) act('end'); };
+$('reset').onclick = () => { if (confirm('Zerar TUDO? Todos os jogadores saem e precisam entrar de novo.')) act('reset'); };
+
+// ---------- tela ----------
+let cfgShown = false;
+function render() {
+  if (!S || !H) return;
+  $('title').textContent = S.title; document.title = 'Bingo — ' + S.title + ' (apresentador)';
+  const joinUrl = APP_URL;
+  $('url').textContent = 'ou pelo link no grupo';
+  if (!$('qrBox').firstChild && window.qrcode) { const qr = qrcode(0, 'M'); qr.addData(joinUrl); qr.make(); $('qrBox').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
+  $('np').textContent = `${S.players} jogador${S.players === 1 ? '' : 'es'} na sala`;
+  if (!cfgShown) { $('cLines').value = H.cfg.lines; $('cFull').value = H.cfg.full; cfgShown = true; }
+
+  // bola
+  const b = $('ball'), last = S.balls[S.balls.length - 1];
+  if (spinning) { b.className = 'ball spin'; b.style.setProperty('--c', '#556'); b.innerHTML = '<b>?</b>'; }
+  else if (last) {
+    const isNew = S.balls.length !== lastLen;
+    b.className = 'ball' + (isNew ? ' pop' : ''); b.style.setProperty('--c', colorOf(last));
+    b.innerHTML = `<div><small>${letterOf(last)}</small><b>${last}</b></div>`;
+  } else { b.className = 'ball empty'; b.style.setProperty('--c', '#334'); b.innerHTML = '<span>—</span>'; }
+  lastLen = S.balls.length;
+
+  // status
+  const st = $('st');
+  st.textContent = spinning ? 'Girando o globo…' : S.phase === 'lobby' ? 'Aguardando a primeira bola' : S.phase === 'ended' ? 'Jogo encerrado' : S.phase === 'win' ? 'Temos ganhador! Sorteie a próxima quando quiser.' : 'Última bola sorteada';
+  $('drawBtn').disabled = !canDraw();
+
+  // pendências
+  const pd = $('pend'), P = H.pending;
+  pd.classList.toggle('hide', !P);
+  if (P && P.type === 'tie') {
+    pd.innerHTML = `<div class="q">⚖️ Empate em ${esc(P.label)}: ${P.players.map((p) => esc(p.name)).join(' e ')}</div>
+      <div class="kbd">No desempate cada um tira uma bola e a maior vence. Se preferir fazer ao vivo de outro jeito, toque no nome de quem venceu.</div>
+      <button class="y" data-tie="">🎱 Desempatar (cada um tira uma bola)</button>${P.players.map((p) => `<button data-tie="${p.id}">${esc(p.name)}</button>`).join('')}`;
+    pd.querySelectorAll('[data-tie]').forEach((x) => (x.onclick = () => act('tie', { id: x.dataset.tie || null })));
+  } else if (P && P.type === 'choice') {
+    pd.innerHTML = `<div class="q">⏳ ${esc(P.name)} ganhou ${esc(P.newLabel)}, mas já tinha ${esc(P.oldLabel)} e está escolhendo no celular.</div>
+      <div class="kbd">Se a pessoa estiver sem celular, escolha por ela:</div>
+      <button class="y" data-k="new">Manter ${esc(P.newLabel)}</button><button data-k="old">Manter ${esc(P.oldLabel)}</button>`;
+    pd.querySelectorAll('[data-k]').forEach((x) => (x.onclick = () => act('choose', { id: P.id, keep: x.dataset.k })));
+  }
+
+  // painel 75
+  const called = new Set(S.balls), bd = $('board'); bd.innerHTML = '';
+  for (let r = 0; r < 5; r++) {
+    const l = document.createElement('div'); l.className = 'bl'; l.style.background = COL[r]; l.textContent = LET[r]; bd.appendChild(l);
+    for (let i = 1; i <= 15; i++) {
+      const n = r * 15 + i, d = document.createElement('div');
+      d.className = 'n' + (called.has(n) ? ' on' : '') + (n === last && !spinning ? ' last' : '');
+      d.style.setProperty('--c', COL[r]); d.textContent = n; bd.appendChild(d);
+    }
+  }
+  $('cnt').textContent = S.balls.length;
+
+  // prêmios
+  $('prizes').innerHTML = S.prizes.map((p) => `<div class="pz${p.winners.length ? ' won' : ''}${p.transferred ? ' tr' : ''}">
+    <div class="l">${p.winners.length ? '🏆 ' : ''}${esc(p.label)}</div>
+    <div class="w">${p.winners.length ? esc(p.winners.join(', ')) + (p.transferred ? ' (presente foi para a cartela cheia)' : '') : 'em aberto'}</div></div>`).join('');
+
+  // feed
+  $('feed').innerHTML = [...S.events].reverse().map((e) => e.kind === 'win' ? `<div class="w">🏆 <b>${esc(e.label)}</b>: ${esc(e.names.join(' e '))}</div>` : `<div>${esc(e.text)}</div>`).join('') || '<div>Nada ainda.</div>';
+
+  // jogadores
+  $('pc').textContent = H.players.length;
+  $('plist').innerHTML = H.players.map((p) => `<div class="pl"><span title="${esc(p.name)}">${p.held.length ? '🏆 ' : ''}${esc(p.name)}</span>${p.held.length ? '' : `<button class="ghost" data-kick="${p.id}">remover</button>`}</div>`).join('');
+  $('plist').querySelectorAll('[data-kick]').forEach((x) => (x.onclick = () => { if (confirm('Remover este jogador?')) act('kick', { id: x.dataset.kick }); }));
+}
+
+function processEvents() {
+  if (seenEv < 0) { seenEv = S.events.length; return; }
+  for (let i = seenEv; i < S.events.length; i++) {
+    const e = S.events[i];
+    if (e.kind === 'win') { $('bigT').textContent = '🎉 BINGO!'; $('bigP').textContent = `${e.label}: ${e.names.join(' e ')}`; $('big').classList.remove('hide'); confetti(); }
+    else toast(e.text);
+  }
+  seenEv = S.events.length;
+}
+
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let toastT = null;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('hide'), 6000); }
+function confetti() {
+  const cv = $('fx'), x = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
+  const P = Array.from({ length: 260 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .6, vx: (Math.random() - .5) * 4, vy: 3 + Math.random() * 6, s: 8 + Math.random() * 10, c: COL[Math.floor(Math.random() * 5)], r: Math.random() * 6 }));
+  let f = 0;
+  (function t() { x.clearRect(0, 0, cv.width, cv.height); P.forEach((p) => { p.x += p.vx; p.y += p.vy; p.r += .15; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); x.restore(); });
+    if (++f < 300) requestAnimationFrame(t); else x.clearRect(0, 0, cv.width, cv.height); })();
+}
+
+if (pin) poll();
+</script>
+</body>
+</html>

@@ -3,7 +3,12 @@
 Bingo em tempo real para os eventos da Igreja Batista Graça Soberana. Cada pessoa entra pelo celular,
 digita o nome e recebe uma cartela. O apresentador sorteia as bolas num computador ligado ao telão.
 
-## Como rodar
+## Duas versões
+
+- **Google Sheets (recomendada):** não precisa de servidor. Veja [`sheets/LEIA-ME.md`](sheets/LEIA-ME.md).
+- **Servidor Node.js:** para rodar num computador ou servidor próprio (instruções abaixo).
+
+## Como rodar (versão servidor)
 
 Precisa do [Node.js](https://nodejs.org) 18 ou mais novo. Não há dependências para instalar.
 
