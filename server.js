@@ -302,6 +302,7 @@ const server = http.createServer(async (req, res) => {
   // arquivos estáticos
   if (p === '/' ) p = '/index.html';
   if (p === '/host' || p === '/host/') p = '/host.html';
+  if (p === '/qr' || p === '/qr/') p = '/qr.html';
   const f = path.normalize(path.join(PUB, p));
   if (!f.startsWith(PUB + path.sep)) { res.writeHead(404); return res.end(); }
   fs.readFile(f, (err, data) => {

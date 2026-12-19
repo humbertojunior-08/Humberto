@@ -39,6 +39,8 @@
   .logo span:nth-child(1){color:#6f8a9a}.logo span:nth-child(2){color:#b8735a}.logo span:nth-child(3){color:#c9a14a}.logo span:nth-child(4){color:#7f9a6b}.logo span:nth-child(5){color:#a7768a}
   header .t{font-size:24px;font-weight:800}
   header .join{margin-left:auto;text-align:right;color:var(--muted);font-size:14px}
+  .qrbox{background:#fff;padding:6px;border-radius:10px;width:96px;height:96px}
+  .qrbox svg{display:block;width:100%;height:100%}
   header .join b{display:block;color:#fff;font-size:22px;letter-spacing:.02em}
   .panel{background:var(--panel);border-radius:18px;padding:16px}
   .panel h2{margin:0 0 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700}
@@ -124,7 +126,8 @@
     <img class="mark" src="logo.png" alt="" onerror="this.remove()">
     <div class="logo"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
     <div class="t" id="title"></div>
-    <div class="join">Entre pelo celular:<b id="url"></b><span id="np"></span></div>
+    <div class="join">Aponte a câmera ou acesse:<b id="url"></b><span id="np"></span></div>
+    <div class="qrbox" id="qrBox" title="QR code para entrar"></div>
   </header>
 
   <div class="side">
@@ -174,6 +177,7 @@
         <button class="ghost" id="newGame">🔄 Novo jogo (mesmos jogadores, cartelas novas)</button>
         <button class="ghost" id="endGame">⏹ Encerrar jogo</button>
         <button class="red" id="reset">🗑 Zerar tudo (remove jogadores)</button>
+        <a href="qr" target="_blank"><button class="ghost" type="button">🖨 Cartaz com QR code</button></a>
       </div>
     </details>
   </div>
@@ -182,6 +186,7 @@
 <div id="big" class="hide"><div><div class="t" id="bigT"></div><p id="bigP"></p><button class="y" id="bigB">Continuar</button></div></div>
 <div id="toast" class="hide"></div>
 
+<script src="qrcode.js"></script>
 <script>
 const LET = 'BINGO', COL = ['#6f8a9a', '#b8735a', '#c9a14a', '#7f9a6b', '#a7768a'];
 const $ = (id) => document.getElementById(id);
@@ -241,7 +246,9 @@ let cfgShown = false;
 function render() {
   if (!S || !H) return;
   $('title').textContent = S.title; document.title = 'Bingo — ' + S.title + ' (apresentador)';
-  $('url').textContent = location.host + location.pathname.replace(/host\/?$/, '');
+  const joinUrl = location.origin + location.pathname.replace(/host\/?$/, '');
+  $('url').textContent = joinUrl.replace(/^https?:\/\//, '');
+  if (!$('qrBox').firstChild && window.qrcode) { const qr = qrcode(0, 'M'); qr.addData(joinUrl); qr.make(); $('qrBox').innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true }); }
   $('np').textContent = `${S.players} jogador${S.players === 1 ? '' : 'es'} na sala`;
   if (!cfgShown) { $('cLines').value = H.cfg.lines; $('cFull').value = H.cfg.full; cfgShown = true; }
 

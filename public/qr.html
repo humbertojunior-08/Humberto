@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bingo — QR code para entrar</title>
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap" as="style" onload="this.rel='stylesheet'">
+<style>
+  @page{size:A4;margin:0}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#2a2e27;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#2f3429}
+  .sheet{width:210mm;min-height:297mm;margin:16px auto;background:#f5f3ec;padding:18mm 16mm;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6mm;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+  .logo{width:42mm;height:42mm;border-radius:50%}
+  .serif{font-family:"Playfair Display",Georgia,"Times New Roman",serif}
+  .bingo{font-size:34mm;font-weight:900;line-height:.9;letter-spacing:.02em}
+  .bingo span:nth-child(1){color:#6f8a9a}.bingo span:nth-child(2){color:#b8735a}.bingo span:nth-child(3){color:#c9a14a}.bingo span:nth-child(4){color:#7f9a6b}.bingo span:nth-child(5){color:#a7768a}
+  .evt{font-size:8mm;font-weight:700;margin-top:-2mm}
+  .qr{background:#fff;padding:6mm;border-radius:6mm;box-shadow:0 0 0 1.2mm #aaac9f}
+  .qr svg{display:block;width:105mm;height:105mm}
+  .how{font-size:6.2mm;font-weight:700}
+  .steps{font-size:4.6mm;color:#555b50;line-height:1.5}
+  .url{font-size:5mm;font-weight:800;word-break:break-all;color:#2f3429}
+  .bar{max-width:210mm;margin:16px auto 0;display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:#fff;padding:0 8px}
+  .bar input{flex:1;min-width:240px;padding:10px 12px;border-radius:10px;border:2px solid #6b7262;background:#23271f;color:#fff;font:inherit}
+  .bar button{padding:10px 16px;border:0;border-radius:10px;font:inherit;font-weight:800;background:#e3c27a;color:#2f2a1a;cursor:pointer}
+  @media print{ html,body{background:#fff} .bar{display:none} .sheet{margin:0;box-shadow:none} }
+</style>
+</head>
+<body>
+<div class="bar">
+  Endereço do bingo: <input id="u"> <button id="ok">Atualizar QR</button> <button id="pr">🖨 Imprimir</button>
+</div>
+<div class="sheet">
+  <img class="logo" src="logo.png" alt="" onerror="this.remove()">
+  <div class="bingo serif"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+  <div class="evt serif" id="evt">Igreja Batista Graça Soberana</div>
+  <div class="qr" id="qr"></div>
+  <div class="how">Aponte a câmera do celular e pegue sua cartela!</div>
+  <div class="steps">1. Abra a câmera e aponte para o código &nbsp;·&nbsp; 2. Toque no link &nbsp;·&nbsp; 3. Digite seu nome</div>
+  <div class="url" id="url"></div>
+</div>
+<script src="qrcode.js"></script>
+<script>
+// Endereço dos jogadores: ?url=... ou o próprio endereço desta página sem o "qr"
+const q = new URLSearchParams(location.search).get('url');
+let url = q || (location.origin + location.pathname.replace(/qr(\.html)?\/?$/, ''));
+function draw() {
+  const qr = qrcode(0, 'M'); qr.addData(url); qr.make();
+  document.getElementById('qr').innerHTML = qr.createSvgTag({ cellSize: 8, margin: 0, scalable: true });
+  document.getElementById('url').textContent = url.replace(/^https?:\/\//, '');
+  document.getElementById('u').value = url;
+}
+document.getElementById('ok').onclick = () => { url = document.getElementById('u').value.trim(); draw(); };
+document.getElementById('pr').onclick = () => print();
+draw();
+// nome do evento definido no painel
+try {
+  const es = new EventSource('events');
+  es.addEventListener('state', (e) => { document.getElementById('evt').textContent = JSON.parse(e.data).title; es.close(); });
+  es.onerror = () => es.close();
+} catch (e) {}
+</script>
+</body>
+</html>
