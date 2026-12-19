@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#2a2e27">
+<title>Bingo</title>
+<link rel="preload" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap" as="style" onload="this.rel='stylesheet'">
+<style>
+  :root{
+    --bg:#2a2e27; --bg2:#4b5245; --card:#f5f3ec; --ink:#2f3429; --yellow:#e3c27a; --muted:#b9bcae;
+    --B:#6f8a9a; --I:#b8735a; --N:#c9a14a; --G:#7f9a6b; --O:#a7768a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{background:var(--bg)}
+  html,body{margin:0;min-height:100%;background:radial-gradient(120% 90% at 50% 0%,var(--bg2),var(--bg)) fixed;color:#fff;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:hidden;touch-action:manipulation}
+  .wrap{max-width:480px;margin:0 auto;min-height:100%;padding:14px 14px 28px;display:flex;flex-direction:column;gap:12px}
+  h1{font-size:15px;letter-spacing:.18em;text-transform:uppercase;margin:0;color:var(--yellow);text-align:center}
+  .hide{display:none!important}
+
+  /* entrar */
+  #join{margin:auto 0;text-align:center}
+  .brand{display:block;margin:0 auto 14px;width:min(150px,42%);aspect-ratio:1;border-radius:50%;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .brand.small{width:58px;margin:0;box-shadow:none}
+  .serif,h1,#join .logo,#ov .big,#choose .big{font-family:"Playfair Display",Georgia,"Times New Roman",serif}
+  .brandbar{display:flex;align-items:center;justify-content:center;gap:12px}
+  .brandbar h1{text-align:left;letter-spacing:.06em;text-transform:none;font-size:18px;color:#fff}
+  #join .logo{font-size:54px;font-weight:900;letter-spacing:.04em;line-height:1}
+  #join .logo span:nth-child(1){color:var(--B)}#join .logo span:nth-child(2){color:var(--I)}
+  #join .logo span:nth-child(3){color:var(--N)}#join .logo span:nth-child(4){color:var(--G)}
+  #join .logo span:nth-child(5){color:var(--O)}
+  #join p{color:var(--muted);margin:10px 0 22px}
+  input{width:100%;padding:16px;border-radius:14px;border:2px solid #6b7262;background:#23271f;color:#fff;font-size:18px;text-align:center;outline:none}
+  input:focus{border-color:var(--yellow)}
+  button.main{width:100%;margin-top:12px;padding:16px;border:0;border-radius:14px;background:var(--yellow);color:#2f2a1a;font-size:18px;font-weight:800}
+  #err{color:#ff8b8b;min-height:20px;margin-top:8px;font-size:14px}
+
+  /* topo do jogo */
+  .top{display:flex;align-items:center;gap:12px;background:#23271f;border-radius:16px;padding:10px 12px}
+  .ball{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;text-align:center;line-height:1;
+    background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.9) 0 6%,var(--c,#888) 28%);color:#111;font-weight:900;border:3px solid rgba(0,0,0,.15)}
+  .ball small{display:block;font-size:12px;letter-spacing:.1em}
+  .ball b{font-size:26px}
+  .ball.empty{--c:#334}
+  .info{flex:1;min-width:0}
+  .info .who{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .info .st{font-size:13px;color:var(--muted);margin-top:3px}
+  .prize{display:inline-block;background:var(--yellow);color:#2f2a1a;font-weight:800;font-size:12px;border-radius:99px;padding:3px 10px;margin-top:6px}
+
+  /* cartela */
+  .board{background:var(--card);border-radius:20px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+  .grid{display:grid;grid-template-columns:26px repeat(5,minmax(0,1fr));gap:6px}
+  .rl{display:grid;place-items:center;border-radius:8px;color:#fff;font-weight:900;font-size:16px}
+  .toast{position:fixed;left:12px;right:12px;top:10px;z-index:11;background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;font-weight:700;font-size:15px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45)}
+  #choose{position:fixed;inset:0;background:rgba(28,31,26,.95);display:grid;place-items:center;text-align:center;padding:24px;z-index:12}
+  #choose .big{font-size:30px;font-weight:900;color:var(--yellow);line-height:1.1}
+  #choose p{font-size:17px;margin:12px 0 18px}
+  #choose button{display:block;width:100%;margin-top:10px;padding:16px;border:0;border-radius:14px;font-size:17px;font-weight:800;background:#fff;color:var(--ink)}
+  #choose button.a{background:var(--yellow);color:#2f2a1a}
+  .hd{display:grid;place-items:center;height:42px;border-radius:12px;color:#fff;font-weight:900;font-size:24px}
+  .cell{aspect-ratio:1;border-radius:14px;border:0;background:#e6e5dc;color:var(--ink);font-size:clamp(22px,7.2vw,32px);font-weight:800;
+    position:relative;display:grid;place-items:center;transition:transform .12s}
+  .cell:active{transform:scale(.92)}
+  .cell.called{box-shadow:inset 0 0 0 3px var(--yellow);animation:pulse 1.4s infinite}
+  .cell.mark{background:var(--c);color:#fff;box-shadow:none;animation:none}
+  .cell.mark::after{content:"";position:absolute;inset:7px;border-radius:50%;border:3px solid rgba(255,255,255,.55)}
+  .cell.shake{animation:shake .3s}
+  @keyframes pulse{50%{box-shadow:inset 0 0 0 3px var(--yellow),0 0 0 4px rgba(227,194,122,.35)}}
+  @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+  .hist{background:#23271f;border-radius:16px;padding:10px 12px}
+  .hist h2{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{min-width:38px;padding:6px 0;border-radius:99px;text-align:center;font-weight:800;font-size:14px;color:#111;background:var(--c)}
+  .near{font-size:14px;text-align:center;color:var(--yellow);min-height:20px;font-weight:700}
+
+  /* vitória */
+  #ov{position:fixed;inset:0;background:rgba(28,31,26,.92);display:grid;place-items:center;text-align:center;padding:24px;z-index:9}
+  #ov .big{font-size:54px;font-weight:900;color:var(--yellow);line-height:1.05}
+  #ov p{font-size:18px;margin:10px 0 24px}
+  #ov button{padding:14px 30px;border-radius:14px;border:0;background:#fff;font-weight:800;font-size:16px}
+  canvas#fx{position:fixed;inset:0;pointer-events:none;z-index:10}
+  #conn{position:fixed;top:6px;right:8px;font-size:11px;color:#ff8b8b}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div id="conn" class="hide">reconectando…</div>
+<div class="wrap">
+
+  <section id="join">
+    <img class="brand" src="logo.png" alt="" onerror="this.remove()">
+    <div class="logo"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
+    <p><span class="evt">Bingo</span> — digite seu nome para pegar sua cartela</p>
+    <form id="f" onsubmit="return false">
+    <input id="name" type="text" maxlength="24" placeholder="Seu nome" autocomplete="off" autocapitalize="words" enterkeyhint="go">
+    <button class="main" id="go" type="submit">Pegar minha cartela</button>
+    </form>
+    <div id="err"></div>
+  </section>
+
+  <section id="game" class="hide" style="display:flex;flex-direction:column;gap:12px">
+    <div class="brandbar"><img class="brand small" src="logo.png" alt="" onerror="this.remove()"><h1 class="evt"></h1></div>
+    <div class="top">
+      <div class="ball empty" id="lastBall"><span>—</span></div>
+      <div class="info">
+        <div class="who" id="who"></div>
+        <div class="st" id="status"></div>
+        <span class="prize" id="prize"></span>
+      </div>
+    </div>
+    <div class="near" id="near"></div>
+    <div class="board">
+      <div class="grid" id="head"></div>
+      <div class="grid" id="grid" style="margin-top:6px"></div>
+    </div>
+    <div class="hist">
+      <h2>Bolas sorteadas (<span id="cnt">0</span>/75)</h2>
+      <div class="chips" id="chips"></div>
+    </div>
+  </section>
+</div>
+
+<div id="choose" class="hide"><div><div class="big">Você ganhou mais de um prêmio!</div><p id="chP"></p><button class="a" id="chNew"></button><button id="chOld"></button></div></div>
+<div id="toast" class="toast hide"></div>
+<div id="ov" class="hide"><div><div class="big" id="ovT"></div><p id="ovP"></p><button id="ovB">Continuar</button></div></div>
+
+<script>
+const LET = 'BINGO', COL = ['#6f8a9a', '#b8735a', '#c9a14a', '#7f9a6b', '#a7768a'];
+const $ = (id) => document.getElementById(id);
+const colorOf = (n) => COL[Math.min(4, Math.floor((n - 1) / 15))];
+const letterOf = (n) => LET[Math.min(4, Math.floor((n - 1) / 15))];
+
+let me = null, S = null, marks = new Set(), seenEv = -1, lastBalls = -1;
+const store = {
+  get id() { return localStorage.getItem('bingo_id'); }, set id(v) { localStorage.setItem('bingo_id', v); },
+  get name() { return localStorage.getItem('bingo_name') || ''; }, set name(v) { localStorage.setItem('bingo_name', v); },
+};
+const markKey = () => 'bingo_marks_' + (S ? S.gameId : '');
+function loadMarks() { try { marks = new Set(JSON.parse(localStorage.getItem(markKey()) || '[]')); } catch { marks = new Set(); } }
+function saveMarks() { localStorage.setItem(markKey(), JSON.stringify([...marks])); }
+
+// ---------- entrar ----------
+async function entrar() {
+  const name = $('name').value.trim();
+  if (!name) { $('err').textContent = 'Digite seu nome'; return; }
+  $('err').textContent = 'Entrando…';
+  try {
+    const r = await fetch('api/entrar', { method: 'POST', body: JSON.stringify({ name }) });
+    const d = await r.json();
+    if (!r.ok) { $('err').textContent = d.erro; return; }
+    store.id = d.id; store.name = d.name; $('err').textContent = '';
+    connect();
+  } catch (e) { $('err').textContent = 'Sem conexão com o servidor. Confira o Wi-Fi e tente de novo.'; }
+}
+$('f').onsubmit = (e) => { e.preventDefault(); entrar(); };
+
+// ---------- conexão ----------
+let es = null;
+function connect() {
+  if (es) es.close();
+  es = new EventSource('events?id=' + (store.id || ''));
+  es.addEventListener('open', () => $('conn').classList.add('hide'));
+  es.onerror = () => $('conn').classList.remove('hide');
+  es.addEventListener('me', (e) => { me = JSON.parse(e.data); render(); processEvents(); });
+  es.addEventListener('state', (e) => {
+    const prev = S; S = JSON.parse(e.data);
+    if (!prev || prev.gameId !== S.gameId) loadMarks();
+    onState(prev); render();
+  });
+}
+
+function onState(prev) {
+  if (prev && prev.gameId !== S.gameId) { seenEv = S.events.length; $('ov').classList.add('hide'); }
+  if (lastBalls >= 0 && S.balls.length > lastBalls && navigator.vibrate) navigator.vibrate(60);
+  lastBalls = S.balls.length;
+}
+
+// avisos novos: prêmio meu = tela cheia + confete; dos outros = aviso rápido no topo
+function processEvents() {
+  if (!S || !me) return;
+  if (seenEv < 0) { seenEv = S.events.length; return; }
+  for (let i = seenEv; i < S.events.length; i++) {
+    const e = S.events[i];
+    if (e.kind === 'win' && me.wins.includes(i)) showMine(e);
+    else toast(e.text || `🏆 ${e.label}: ${e.names.join(' e ')}`);
+  }
+  seenEv = S.events.length;
+}
+function showMine(e) {
+  $('ovT').textContent = '🎉 VOCÊ GANHOU!'; $('ovT').style.color = '#e3c27a';
+  $('ovP').textContent = `${e.label} — parabéns, ${me.name}!`;
+  $('ov').classList.remove('hide'); confetti(); if (navigator.vibrate) navigator.vibrate([200, 80, 200, 80, 400]);
+}
+$('ovB').onclick = () => $('ov').classList.add('hide');
+let toastT = null;
+function toast(t) { const el = $('toast'); el.textContent = t; el.classList.remove('hide'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.add('hide'), 5000); }
+async function escolher(keep) {
+  $('chNew').disabled = $('chOld').disabled = true;
+  try { await fetch('api/escolher', { method: 'POST', body: JSON.stringify({ id: store.id, keep }) }); } catch (e) { /* tenta de novo */ }
+  $('chNew').disabled = $('chOld').disabled = false;
+}
+$('chNew').onclick = () => escolher('new');
+$('chOld').onclick = () => escolher('old');
+
+// ---------- tela ----------
+function render() {
+  if (!S) return;
+  document.querySelectorAll('.evt').forEach((el) => { el.textContent = S.title; }); document.title = 'Bingo — ' + S.title;
+  if (!me) {
+    $('game').classList.add('hide'); $('join').classList.remove('hide');
+    if (!$('name').value) $('name').value = store.name;
+    return;
+  }
+  $('join').classList.add('hide'); $('game').classList.remove('hide');
+  $('who').textContent = me.name;
+
+  const head = $('head');
+  if (!head.children.length) head.appendChild(document.createElement('div'));
+  if (head.children.length === 1) [...LET].forEach((l, i) => { const d = document.createElement('div'); d.className = 'hd'; d.style.background = COL[i]; d.textContent = l; head.appendChild(d); });
+
+  const called = new Set(S.balls);
+  const g = $('grid'); g.innerHTML = '';
+  me.card.forEach((row, r) => { const rl = document.createElement('div'); rl.className = 'rl'; rl.style.background = COL[r]; rl.textContent = LET[r]; g.appendChild(rl);
+   row.forEach((n, c) => {
+    const b = document.createElement('button');
+    b.className = 'cell'; b.style.setProperty('--c', COL[c]);
+    {
+      b.textContent = n;
+      if (marks.has(n)) b.classList.add('mark');
+      else if (called.has(n)) b.classList.add('called');
+      b.onclick = () => {
+        if (marks.has(n)) { marks.delete(n); }
+        else if (called.has(n)) { marks.add(n); }
+        else { b.classList.add('shake'); setTimeout(() => b.classList.remove('shake'), 300); if (navigator.vibrate) navigator.vibrate(30); return; }
+        saveMarks(); render();
+      };
+    }
+    g.appendChild(b);
+  }); });
+
+  // última bola
+  const lb = $('lastBall'), last = S.balls[S.balls.length - 1];
+  if (last) { lb.className = 'ball'; lb.style.setProperty('--c', colorOf(last)); lb.innerHTML = `<div><small>${letterOf(last)}</small><b>${last}</b></div>`; }
+  else { lb.className = 'ball empty'; lb.innerHTML = '<span>—</span>'; }
+
+  // status
+  const st = $('status');
+  if (S.phase === 'lobby') st.textContent = 'Aguardando o sorteio começar…';
+  else if (S.phase === 'ended') st.textContent = 'Jogo encerrado. Obrigado por jogar!';
+  else if (S.phase === 'win') st.textContent = 'Premiado! Aguardando o próximo sorteio…';
+  else if (S.drawing) st.textContent = 'Girando o globo…';
+  else st.textContent = 'Última bola sorteada';
+  const done = S.prizes.filter((p) => p.winners.length).length;
+  $('prize').textContent = me.held.length ? '🏆 Você tem: ' + me.held.join(' + ') : `🏆 Prêmios entregues: ${done}/${S.prizes.length}`;
+  $('prize').classList.toggle('hide', S.phase === 'ended' && !me.held.length);
+  // escolha entre dois prêmios
+  $('choose').classList.toggle('hide', !me.choose);
+  if (me.choose) {
+    $('chP').textContent = `Você ganhou ${me.choose.newLabel}, mas já tinha ${me.choose.oldLabel}. Só dá para levar um presente — qual você quer? (Linha e coluna continuam sendo suas e ninguém mais ganha, mas o presente delas passa a valer um lugar a mais na cartela cheia.)`;
+    $('chNew').textContent = 'Manter ' + me.choose.newLabel; $('chOld').textContent = 'Manter ' + me.choose.oldLabel;
+  }
+
+  // histórico
+  $('cnt').textContent = S.balls.length;
+  $('chips').innerHTML = '';
+  [...S.balls].reverse().forEach((n) => { const d = document.createElement('div'); d.className = 'chip'; d.style.setProperty('--c', colorOf(n)); d.textContent = letterOf(n) + n; $('chips').appendChild(d); });
+
+  // "quase lá": só conta linhas/colunas cujo prêmio ainda está aberto (e a cartela cheia, se houver vaga)
+  let best = 5, what = '';
+  const P = S.pending;
+  if (S.phase !== 'ended') {
+    const miss = (cells) => cells.filter(([r, c]) => !called.has(me.card[r][c])).length;
+    const rng = [0, 1, 2, 3, 4];
+    for (const p of S.prizes) {
+      if (p.winners.length) continue;
+      if (me.holdsFull) continue;
+      if (p.kind === 'full' ? me.declinedFull : me.lineDone) continue; // já tem linha/coluna: só falta a cartela cheia
+      const i = Number(p.id[1]);
+      const cells = p.kind === 'row' ? rng.map((c) => [i, c]) : p.kind === 'col' ? rng.map((r) => [r, i]) : [...Array(25).keys()].map((k) => [Math.floor(k / 5), k % 5]);
+      const m = miss(cells);
+      if (m < best) { best = m; what = p.kind === 'full' ? 'a cartela cheia' : p.label.replace('Linha', 'a linha').replace('Coluna', 'a coluna'); }
+    }
+  }
+  let msg = S.phase === 'ended' || S.balls.length === 0 ? '' : best === 1 ? `🔥 Falta só 1 número para ${what}!` : best === 2 ? `Faltam 2 números para ${what}` : '';
+  if (me.tie) msg = '⚖️ Você empatou! Aguarde o desempate ao vivo.';
+  else if (P && P.type === 'tie') msg = `⚖️ Empate em ${P.label}: ${P.names.join(' e ')}`;
+  else if (P) msg = `⏳ ${P.name} está escolhendo o prêmio…`;
+  $('near').textContent = msg;
+}
+
+// ---------- confete ----------
+function confetti() {
+  const cv = $('fx'), x = cv.getContext('2d'); cv.width = innerWidth; cv.height = innerHeight;
+  const P = Array.from({ length: 160 }, () => ({ x: Math.random() * cv.width, y: -20 - Math.random() * cv.height * .6, vx: (Math.random() - .5) * 3, vy: 3 + Math.random() * 5, s: 6 + Math.random() * 8, c: COL[Math.floor(Math.random() * 5)], r: Math.random() * 6 }));
+  let f = 0;
+  (function t() { x.clearRect(0, 0, cv.width, cv.height); P.forEach((p) => { p.x += p.vx; p.y += p.vy; p.r += .15; x.save(); x.translate(p.x, p.y); x.rotate(p.r); x.fillStyle = p.c; x.fillRect(-p.s / 2, -p.s / 2, p.s, p.s * .6); x.restore(); });
+    if (++f < 260) requestAnimationFrame(t); else x.clearRect(0, 0, cv.width, cv.height); })();
+}
+
+// ---------- início ----------
+(async function start() {
+  $('name').value = store.name;
+  connect();
+})();
+</script>
+</body>
+</html>

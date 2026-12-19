@@ -1,0 +1,10 @@
+{
+  "name": "bingo-ibgs",
+  "version": "1.0.0",
+  "description": "Bingo multiplayer em tempo real para eventos da IBGS",
+  "main": "server.js",
+  "scripts": { "start": "node server.js" },
+  "engines": { "node": ">=18" },
+  "license": "UNLICENSED",
+  "private": true
+}
