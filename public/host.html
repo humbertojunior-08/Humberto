@@ -165,12 +165,11 @@
         <button class="ghost" id="saveTitle">Salvar nome</button>
       </div>
       <div class="row">
-        <label><input type="checkbox" id="cRows"> Prêmios por linha</label>
-        <label><input type="checkbox" id="cCols"> Prêmios por coluna</label>
-        <label>Cartela cheia: <select id="cFull"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select> lugar(es)</label>
+        <label>Linha ou coluna: <input type="number" id="cLines" min="0" max="20" style="width:80px"> prêmios</label>
+        <label>Cartela cheia: <input type="number" id="cFull" min="1" max="20" style="width:80px"> prêmios</label>
         <button class="ghost" id="saveCfg">Aplicar prêmios</button>
       </div>
-      <div class="row kbd">Os prêmios só podem mudar antes da primeira bola. Cada pessoa leva no máximo uma linha/coluna e ainda pode concorrer à cartela cheia.</div>
+      <div class="row kbd">Os prêmios só podem mudar antes da primeira bola. Qualquer linha ou coluna completa leva o próximo prêmio em aberto. Cada pessoa leva no máximo uma linha/coluna e ainda pode concorrer à cartela cheia.</div>
       <div class="row">
         <button class="ghost" id="newGame">🔄 Novo jogo (mesmos jogadores, cartelas novas)</button>
         <button class="ghost" id="endGame">⏹ Encerrar jogo</button>
@@ -232,7 +231,7 @@ document.addEventListener('keydown', (e) => {
 });
 $('bigB').onclick = () => $('big').classList.add('hide');
 $('saveTitle').onclick = () => act('config', { title: $('cTitle').value });
-$('saveCfg').onclick = () => act('config', { cfg: { rows: $('cRows').checked, cols: $('cCols').checked, full: Number($('cFull').value) } });
+$('saveCfg').onclick = () => act('config', { cfg: { lines: Number($('cLines').value), full: Number($('cFull').value) } });
 $('newGame').onclick = () => { if (confirm('Começar um novo jogo? Todos continuam na sala e recebem cartelas novas.')) act('newgame'); };
 $('endGame').onclick = () => { if (confirm('Encerrar o jogo agora?')) act('end'); };
 $('reset').onclick = () => { if (confirm('Zerar TUDO? Todos os jogadores saem e precisam entrar de novo.')) act('reset'); };
@@ -244,7 +243,7 @@ function render() {
   $('title').textContent = S.title; document.title = 'Bingo — ' + S.title + ' (apresentador)';
   $('url').textContent = location.host + location.pathname.replace(/host\/?$/, '');
   $('np').textContent = `${S.players} jogador${S.players === 1 ? '' : 'es'} na sala`;
-  if (!cfgShown) { $('cRows').checked = H.cfg.rows; $('cCols').checked = H.cfg.cols; $('cFull').value = String(H.cfg.full); cfgShown = true; }
+  if (!cfgShown) { $('cLines').value = H.cfg.lines; $('cFull').value = H.cfg.full; cfgShown = true; }
 
   // bola
   const b = $('ball'), last = S.balls[S.balls.length - 1];
@@ -266,8 +265,8 @@ function render() {
   pd.classList.toggle('hide', !P);
   if (P && P.type === 'tie') {
     pd.innerHTML = `<div class="q">⚖️ Empate em ${esc(P.label)}: ${P.players.map((p) => esc(p.name)).join(' e ')}</div>
-      <div class="kbd">Faça o desempate ao vivo (ex.: cada um tira uma bola, a maior vence) e toque no vencedor — ou deixe o sistema sortear.</div>
-      <button class="y" data-tie="">🎲 Sortear vencedor</button>${P.players.map((p) => `<button data-tie="${p.id}">${esc(p.name)}</button>`).join('')}`;
+      <div class="kbd">No desempate cada um tira uma bola e a maior vence. Se preferir fazer ao vivo de outro jeito, toque no nome de quem venceu.</div>
+      <button class="y" data-tie="">🎱 Desempatar (cada um tira uma bola)</button>${P.players.map((p) => `<button data-tie="${p.id}">${esc(p.name)}</button>`).join('')}`;
     pd.querySelectorAll('[data-tie]').forEach((x) => (x.onclick = () => act('tie', { id: x.dataset.tie || null })));
   } else if (P && P.type === 'choice') {
     pd.innerHTML = `<div class="q">⏳ ${esc(P.name)} ganhou ${esc(P.newLabel)}, mas já tinha ${esc(P.oldLabel)} e está escolhendo no celular.</div>

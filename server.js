@@ -19,12 +19,11 @@ function newId() { return crypto.randomBytes(9).toString('base64url'); }
 
 function newPrizes(cfg) {
   const p = [];
-  if (cfg.rows) for (let i = 0; i < 5; i++) p.push({ id: 'L' + i, kind: 'row', label: 'Linha ' + LET[i], winners: [] });
-  if (cfg.cols) for (let i = 0; i < 5; i++) p.push({ id: 'C' + i, kind: 'col', label: 'Coluna ' + LET[i], winners: [] });
+  for (let k = 0; k < cfg.lines; k++) p.push({ id: 'L' + k, kind: 'line', label: `Linha ou coluna (${k + 1}º)`, winners: [] });
   for (let k = 0; k < Math.max(1, cfg.full); k++) p.push(fullPrize(k));
   return p;
 }
-function fullPrize(k) { return { id: 'F' + k, kind: 'full', label: k ? `Cartela cheia (${k + 1}º)` : 'Cartela cheia', winners: [] }; }
+function fullPrize(k) { return { id: 'F' + k, kind: 'full', label: `Cartela cheia (${k + 1}º)`, winners: [] }; }
 
 function newCard(used) {
   for (;;) {
@@ -43,8 +42,8 @@ function freshGame(keepPlayers) {
   const old = G;
   G = {
     title: old ? old.title : 'Igreja Batista Graça Soberana',
-    cfg: old ? old.cfg : { rows: true, cols: true, full: 1 },
-    gameId: newId(), phase: 'lobby', balls: [], drawing: false, events: [], pending: null,
+    cfg: old && old.cfg && 'lines' in old.cfg ? old.cfg : { lines: 8, full: 6 },
+    gameId: newId(), phase: 'lobby', balls: [], drawing: false, events: [], pending: null, tieDraws: {},
     players: {},
   };
   G.prizes = newPrizes(G.cfg);
@@ -65,13 +64,12 @@ const prizeById = (id) => G.prizes.find((p) => p.id === id);
 const holdsFull = (pl) => G.prizes.some((p) => p.kind === 'full' && p.winners.includes(pl.id));
 const lineHeld = (pl) => G.prizes.find((p) => p.kind !== 'full' && p.winners.includes(pl.id) && !p.transferred);
 
-function cellsOf(pr) {
-  const i = Number(pr.id.slice(1)), r5 = [0, 1, 2, 3, 4];
-  if (pr.kind === 'row') return r5.map((c) => [i, c]);
-  if (pr.kind === 'col') return r5.map((r) => [r, i]);
-  return Array.from({ length: 25 }, (_, k) => [Math.floor(k / 5), k % 5]);
-}
-const complete = (pl, pr, set) => cellsOf(pr).every(([r, c]) => set.has(pl.card[r][c]));
+const R5 = [0, 1, 2, 3, 4];
+// as 10 linhas possíveis da cartela: 5 linhas + 5 colunas
+const LINES = [...R5.map((r) => R5.map((c) => [r, c])), ...R5.map((c) => R5.map((r) => [r, c]))];
+const ALL = Array.from({ length: 25 }, (_, k) => [Math.floor(k / 5), k % 5]);
+const filled = (pl, cells, set) => cells.every(([r, c]) => set.has(pl.card[r][c]));
+const complete = (pl, pr, set) => (pr.kind === 'full' ? filled(pl, ALL, set) : LINES.some((l) => filled(pl, l, set)));
 function eligible(pl, pr) {
   if (holdsFull(pl)) return false;
   if (pr.kind === 'full') return !pl.declinedFull;
@@ -98,8 +96,14 @@ function evaluate() {
     if (pr.winners.length) continue;
     const c = Object.values(G.players).filter((pl) => eligible(pl, pr) && complete(pl, pr, set));
     if (!c.length) continue;
-    if (c.length > 1) { G.pending = { type: 'tie', prize: pr.id, ids: c.map((x) => x.id) }; return; }
-    if (award(pr, c[0])) return;
+    let w = c[0];
+    if (c.length > 1) {
+      // quem já tirou bola num desempate desta mesma rodada usa o mesmo número
+      if (!c.every((x) => G.tieDraws[x.id] != null)) { G.pending = { type: 'tie', prize: pr.id, ids: c.map((x) => x.id) }; return; }
+      w = c.reduce((a, b) => (G.tieDraws[b.id] > G.tieDraws[a.id] ? b : a));
+      G.events.push({ kind: 'info', text: `⚖️ ${pr.label}: pelo desempate anterior, ${w.name} (${G.tieDraws[w.id]}) fica com este prêmio.` });
+    }
+    if (award(pr, w)) return;
   }
   if (G.prizes.every((p) => p.winners.length) || G.balls.length >= 75) G.phase = 'ended';
 }
@@ -108,10 +112,21 @@ function resolveTie(winnerId) {
   const P = G.pending;
   if (!P || P.type !== 'tie') throw new Error('Não há empate pendente');
   const ids = P.ids.filter((id) => G.players[id]);
-  const id = winnerId && ids.includes(winnerId) ? winnerId : ids[crypto.randomInt(ids.length)];
-  const pr = prizeById(P.prize), pl = G.players[id];
+  const pr = prizeById(P.prize);
+  let id;
+  if (winnerId && ids.includes(winnerId)) {
+    id = winnerId;
+    G.events.push({ kind: 'info', text: `⚖️ Desempate em ${pr.label}: ${nameOf(id)} venceu!` });
+  } else {
+    // cada empatado "tira uma bola" (números diferentes); a maior vence
+    const used = new Set(Object.values(G.tieDraws));
+    for (const x of ids) if (G.tieDraws[x] == null) { let n; do n = crypto.randomInt(1, 76); while (used.has(n)); used.add(n); G.tieDraws[x] = n; }
+    id = ids.reduce((a, b) => (G.tieDraws[b] > G.tieDraws[a] ? b : a));
+    const list = [...ids].sort((a, b) => G.tieDraws[b] - G.tieDraws[a]).map((x) => `${nameOf(x)} tirou ${G.tieDraws[x]}`).join(', ');
+    G.events.push({ kind: 'info', text: `⚖️ Desempate em ${pr.label} — ${list}. ${nameOf(id)} venceu!` });
+  }
+  const pl = G.players[id];
   G.pending = null;
-  G.events.push({ kind: 'info', text: `⚖️ Desempate em ${pr.label}: ${pl.name} venceu!` });
   if (!award(pr, pl)) evaluate();
 }
 
@@ -145,6 +160,7 @@ function draw() {
   G.drawing = true; G.phase = 'playing';
   setTimeout(() => {
     G.balls.push(left[crypto.randomInt(left.length)]);
+    G.tieDraws = {};
     G.drawing = false;
     evaluate(); save(); broadcast();
   }, DRAW_MS);
@@ -227,7 +243,8 @@ const hostActions = {
     if (typeof b.title === 'string') G.title = b.title.trim().slice(0, 40) || 'Bingo';
     if (b.cfg) {
       if (G.balls.length) throw new Error('As regras de prêmios só mudam antes da primeira bola (ou em um novo jogo)');
-      G.cfg = { rows: !!b.cfg.rows, cols: !!b.cfg.cols, full: Math.min(5, Math.max(1, Number(b.cfg.full) || 1)) };
+      const n = (v, lo, hi, d) => Math.min(hi, Math.max(lo, Math.round(Number(v)) || (v === 0 || v === '0' ? 0 : d)));
+      G.cfg = { lines: n(b.cfg.lines, 0, 20, 8), full: n(b.cfg.full, 1, 20, 6) };
       G.prizes = newPrizes(G.cfg);
     }
   },

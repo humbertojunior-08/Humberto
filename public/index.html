@@ -258,7 +258,7 @@ function render() {
   // escolha entre dois prêmios
   $('choose').classList.toggle('hide', !me.choose);
   if (me.choose) {
-    $('chP').textContent = `Você ganhou ${me.choose.newLabel}, mas já tinha ${me.choose.oldLabel}. Só dá para levar um presente — qual você quer? (Linha e coluna continuam sendo suas e ninguém mais ganha, mas o presente delas passa a valer um lugar a mais na cartela cheia.)`;
+    $('chP').textContent = `Você ganhou ${me.choose.newLabel}, mas já tinha ${me.choose.oldLabel}. Só dá para levar um presente — qual você quer? (Se ficar com a cartela cheia, o presente da linha/coluna vira mais um lugar na cartela cheia.)`;
     $('chNew').textContent = 'Manter ' + me.choose.newLabel; $('chOld').textContent = 'Manter ' + me.choose.oldLabel;
   }
 
@@ -277,10 +277,9 @@ function render() {
       if (p.winners.length) continue;
       if (me.holdsFull) continue;
       if (p.kind === 'full' ? me.declinedFull : me.lineDone) continue; // já tem linha/coluna: só falta a cartela cheia
-      const i = Number(p.id[1]);
-      const cells = p.kind === 'row' ? rng.map((c) => [i, c]) : p.kind === 'col' ? rng.map((r) => [r, i]) : [...Array(25).keys()].map((k) => [Math.floor(k / 5), k % 5]);
-      const m = miss(cells);
-      if (m < best) { best = m; what = p.kind === 'full' ? 'a cartela cheia' : p.label.replace('Linha', 'a linha').replace('Coluna', 'a coluna'); }
+      const lines = [...rng.map((r) => rng.map((c) => [r, c])), ...rng.map((c) => rng.map((r) => [r, c]))];
+      const m = p.kind === 'full' ? miss([...Array(25).keys()].map((k) => [Math.floor(k / 5), k % 5])) : Math.min(...lines.map(miss));
+      if (m < best) { best = m; what = p.kind === 'full' ? 'a cartela cheia' : 'uma linha ou coluna'; }
     }
   }
   let msg = S.phase === 'ended' || S.balls.length === 0 ? '' : best === 1 ? `🔥 Falta só 1 número para ${what}!` : best === 2 ? `Faltam 2 números para ${what}` : '';
