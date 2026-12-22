@@ -45,7 +45,6 @@ Para atualizar depois de mudar algo, é só rodar o script de novo: os links con
      | `Jogador` | [`Jogador.html`](Jogador.html) |
      | `Apresentador` | [`Apresentador.html`](Apresentador.html) |
      | `Cartaz` | [`Cartaz.html`](Cartaz.html) |
-     | `Qrcode` | [`Qrcode.html`](Qrcode.html) |
 
      Dica: no GitHub, abra o arquivo e clique no botão **Copy raw file** (ícone de copiar) para
      copiar tudo de uma vez.
