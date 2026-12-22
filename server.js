@@ -23,7 +23,7 @@ function newPrizes(cfg) {
   for (let k = 0; k < Math.max(1, cfg.full); k++) p.push(fullPrize(k));
   return p;
 }
-function fullPrize(k) { return { id: 'F' + k, kind: 'full', label: `Cartela cheia (${k + 1}º)`, winners: [] }; }
+function fullPrize(k) { return { id: 'F' + k, kind: 'full', label: k ? `Cartela cheia (${k + 1}º)` : 'Cartela cheia', winners: [] }; }
 
 function newCard(used) {
   for (;;) {
@@ -41,8 +41,8 @@ function newCard(used) {
 function freshGame(keepPlayers) {
   const old = G;
   G = {
-    title: old ? old.title : 'Igreja Batista Graça Soberana',
-    cfg: old && old.cfg && 'lines' in old.cfg ? old.cfg : { lines: 8, full: 6 },
+    title: old ? old.title : 'Cartela cheia',
+    cfg: old && old.cfg && 'lines' in old.cfg ? old.cfg : { lines: 0, full: 1 }, // só cartela cheia
     gameId: newId(), phase: 'lobby', balls: [], drawing: false, events: [], pending: null, tieDraws: {},
     players: {},
   };

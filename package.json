@@ -1,7 +1,7 @@
 {
-  "name": "bingo-ibgs",
+  "name": "bingo-cartela-cheia",
   "version": "1.0.0",
-  "description": "Bingo multiplayer em tempo real para eventos da IBGS",
+  "description": "Bingo de cartela cheia multiplayer em tempo real",
   "main": "server.js",
   "scripts": { "start": "node server.js" },
   "engines": { "node": ">=18" },

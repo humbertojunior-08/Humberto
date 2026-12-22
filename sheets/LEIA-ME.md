@@ -1,4 +1,4 @@
-# Bingo IBGS — versão Google Sheets
+# Bingo — versão Google Sheets
 
 Tudo fica numa planilha do Google, e o próprio Google publica as telas do jogo de graça.
 Não precisa de servidor, Supabase nem computador ligado.
@@ -22,17 +22,17 @@ O script:
 1. abre a página para você **ligar a API do Apps Script** (uma vez só);
 2. pede a **senha do apresentador**;
 3. abre o navegador para você **entrar na conta Google** (uma vez só);
-4. cria a planilha **Bingo IBGS** no seu Drive, envia os arquivos e publica o app;
+4. cria a planilha **Bingo** no seu Drive, envia os arquivos e publica o app;
 5. mostra os **3 links** (jogadores, apresentador e cartaz com QR code).
 
 No fim, abra o link do apresentador **uma vez** e autorize o acesso. Se aparecer
-"O Google não verificou este app", clique em **Avançado → Acessar Bingo IBGS** (é o seu próprio script).
+"O Google não verificou este app", clique em **Avançado → Acessar Bingo** (é o seu próprio script).
 
 Para atualizar depois de mudar algo, é só rodar o script de novo: os links continuam os mesmos.
 
 ## Instalação manual, sem clasp (uns 10 minutos, uma vez só)
 
-1. Abra o [Google Sheets](https://sheets.new) e crie uma planilha em branco. Dê o nome **Bingo IBGS**.
+1. Abra o [Google Sheets](https://sheets.new) e crie uma planilha em branco. Dê o nome **Bingo**.
 2. No menu, vá em **Extensões → Apps Script**.
 3. No editor que abrir:
    - Apague o conteúdo de `Código.gs` e cole o conteúdo de [`Code.gs`](Code.gs).
@@ -45,7 +45,6 @@ Para atualizar depois de mudar algo, é só rodar o script de novo: os links con
      | `Jogador` | [`Jogador.html`](Jogador.html) |
      | `Apresentador` | [`Apresentador.html`](Apresentador.html) |
      | `Cartaz` | [`Cartaz.html`](Cartaz.html) |
-     | `Logo` | [`Logo.html`](Logo.html) |
      | `Qrcode` | [`Qrcode.html`](Qrcode.html) |
 
      Dica: no GitHub, abra o arquivo e clique no botão **Copy raw file** (ícone de copiar) para
@@ -56,7 +55,7 @@ Para atualizar depois de mudar algo, é só rodar o script de novo: os links con
    - **Executar como:** Eu.
    - **Quem pode acessar:** **Qualquer pessoa**.
    - Clique em **Implantar** e autorize com sua conta Google. Se aparecer "O Google não verificou
-     este app", clique em **Avançado → Acessar Bingo IBGS (não seguro)**. É o seu próprio script.
+     este app", clique em **Avançado → Acessar Bingo (não seguro)**. É o seu próprio script.
 5. Copie a **URL do app da Web** (termina em `/exec`). Pronto!
 
 ## Os links
@@ -73,7 +72,7 @@ O QR code aparece também no canto do telão, para quem chegar atrasado.
   A aba oculta `_estado` guarda o jogo: não mexa nela.
 - Os celulares atualizam a cada ~2 segundos (não é instantâneo, mas é rápido).
 - No painel do apresentador, em ⚙️ Configurações: nome do evento, quantidade de prêmios
-  (padrão: 8 de linha ou coluna + 6 de cartela cheia), novo jogo, encerrar e zerar.
+  (padrão: só cartela cheia, 1 ganhador; dá para ter 2º, 3º lugar e prêmios de linha ou coluna), novo jogo, encerrar e zerar.
 
 ## Se mudar o código depois
 

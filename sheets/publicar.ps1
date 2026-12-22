@@ -1,11 +1,11 @@
-﻿# Publica o Bingo IBGS no Google Apps Script usando o clasp.
+﻿# Publica o Bingo no Google Apps Script usando o clasp.
 # Uso (PowerShell, dentro da pasta sheets):   powershell -ExecutionPolicy Bypass -File publicar.ps1
 $ErrorActionPreference = 'Stop'
 Set-Location $PSScriptRoot
 $clasp = 'npx -y @google/clasp@3'
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
-Write-Host "`n== Bingo IBGS: publicação no Google ==`n" -ForegroundColor Yellow
+Write-Host "`n== Bingo: publicação no Google ==`n" -ForegroundColor Yellow
 Write-Host '1) Confira se a API do Apps Script está LIGADA na sua conta:'
 Write-Host '   https://script.google.com/home/usersettings'
 Start-Process 'https://script.google.com/home/usersettings'
@@ -25,11 +25,11 @@ if (-not (Test-Path "$env:USERPROFILE\.clasprc.json")) {
 
 # cria a planilha + projeto (só na primeira vez)
 if (-not (Test-Path '.clasp.json')) {
-  Write-Host '4) Criando a planilha "Bingo IBGS" e o projeto do Apps Script...'
+  Write-Host '4) Criando a planilha "Bingo" e o projeto do Apps Script...'
   $bak = Join-Path $env:TEMP ('bingo-bak-' + [guid]::NewGuid())
   New-Item -ItemType Directory $bak | Out-Null
   Copy-Item *.gs, *.html, appsscript.json $bak
-  Invoke-Expression "$clasp create-script --type sheets --title 'Bingo IBGS' --rootDir ."
+  Invoke-Expression "$clasp create-script --type sheets --title 'Bingo' --rootDir ."
   Get-ChildItem *.js | Remove-Item            # arquivos vazios que o Google cria
   Copy-Item "$bak\*" . -Force                  # mantém os nossos arquivos
 }
@@ -40,9 +40,9 @@ Invoke-Expression "$clasp push -f"
 Write-Host '6) Publicando o app da Web...'
 if (Test-Path '.deployment-id') {
   $id = (Get-Content '.deployment-id').Trim()
-  Invoke-Expression "$clasp create-deployment -i $id -d 'Bingo IBGS'"
+  Invoke-Expression "$clasp create-deployment -i $id -d 'Bingo'"
 } else {
-  $out = Invoke-Expression "$clasp create-deployment -d 'Bingo IBGS'" | Out-String
+  $out = Invoke-Expression "$clasp create-deployment -d 'Bingo'" | Out-String
   Write-Host $out
   $m = [regex]::Match($out, 'AKfy[\w-]+')
   if (-not $m.Success) { throw 'Não achei o ID da implantação na saída acima.' }
@@ -56,5 +56,5 @@ Write-Host "Jogadores:     $url"
 Write-Host "Apresentador:  $url`?p=host   (PIN: $pin)"
 Write-Host "Cartaz QR:     $url`?p=qr"
 Write-Host "`nIMPORTANTE: abra o link do apresentador UMA vez e autorize o acesso (só você precisa fazer isso)."
-Write-Host 'Se aparecer "O Google não verificou este app": Avançado > Acessar Bingo IBGS.'
+Write-Host 'Se aparecer "O Google não verificou este app": Avançado > Acessar Bingo.'
 Start-Process "$url`?p=host"

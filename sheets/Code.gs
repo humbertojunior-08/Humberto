@@ -1,13 +1,13 @@
 // =====================================================================
-//  BINGO IBGS — versão Google Sheets (Apps Script)
+//  BINGO — versão Google Sheets (Apps Script)
 //  Jogadores:     URL-DO-APP
 //  Apresentador:  URL-DO-APP?p=host
 //  Cartaz QR:     URL-DO-APP?p=qr
 // =====================================================================
 
 const PIN = '1234';                               // <<< TROQUE a senha do apresentador
-const TITULO_PADRAO = 'Igreja Batista Graça Soberana';
-const PREMIOS_PADRAO = { lines: 8, full: 6 };     // 8 de linha ou coluna + 6 de cartela cheia
+const TITULO_PADRAO = 'Cartela cheia';
+const PREMIOS_PADRAO = { lines: 0, full: 1 };     // só cartela cheia (mude no painel: mais lugares, linhas/colunas)
 
 // ---------------- páginas ----------------
 function doGet(e) {
@@ -16,7 +16,7 @@ function doGet(e) {
   const t = HtmlService.createTemplateFromFile(file);
   t.appUrl = ScriptApp.getService().getUrl();
   return t.evaluate()
-    .setTitle('Bingo IBGS')
+    .setTitle('Bingo')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no')
     .setFaviconUrl('https://fonts.gstatic.com/s/e/notoemoji/latest/1f3b1/512.png');
 }
@@ -33,7 +33,7 @@ function ss_() {
   const props = PropertiesService.getScriptProperties();
   const id = props.getProperty('SHEET_ID');
   if (id) return SpreadsheetApp.openById(id);
-  ss = SpreadsheetApp.create('Bingo IBGS — dados');
+  ss = SpreadsheetApp.create('Bingo — dados');
   props.setProperty('SHEET_ID', ss.getId());
   return ss;
 }
@@ -98,7 +98,7 @@ function withLock_(fn) {
 function newId_() { return Utilities.getUuid().replace(/-/g, '').slice(0, 12); }
 function rnd_(n) { return Math.floor(Math.random() * n); }
 
-function fullPrize_(k) { return { id: 'F' + k, kind: 'full', label: 'Cartela cheia (' + (k + 1) + 'º)', winners: [] }; }
+function fullPrize_(k) { return { id: 'F' + k, kind: 'full', label: k ? 'Cartela cheia (' + (k + 1) + 'º)' : 'Cartela cheia', winners: [] }; }
 function newPrizes_(cfg) {
   const p = [];
   for (let k = 0; k < cfg.lines; k++) p.push({ id: 'L' + k, kind: 'line', label: 'Linha ou coluna (' + (k + 1) + 'º)', winners: [] });

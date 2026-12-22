@@ -3,13 +3,12 @@
 <head>
 <base target="_top">
 <meta charset="utf-8">
-<meta name="theme-color" content="#2a2e27">
+<meta name="theme-color" content="#14213d">
 <title>Bingo</title>
-<link rel="preload" href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&display=swap" as="style" onload="this.rel='stylesheet'">
 <style>
   :root{
-    --bg:#2a2e27; --bg2:#4b5245; --card:#f5f3ec; --ink:#2f3429; --yellow:#e3c27a; --muted:#b9bcae;
-    --B:#6f8a9a; --I:#b8735a; --N:#c9a14a; --G:#7f9a6b; --O:#a7768a;
+    --bg:#14213d; --bg2:#1d2f57; --card:#ffffff; --ink:#14213d; --yellow:#ffc400; --muted:#8fa3c7;
+    --B:#2f80ed; --I:#eb5757; --N:#f2c94c; --G:#27ae60; --O:#f2994a;
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html{background:var(--bg)}
@@ -23,7 +22,7 @@
   #join{margin:auto 0;text-align:center}
   .brand{display:block;margin:0 auto 14px;width:min(150px,42%);aspect-ratio:1;border-radius:50%;box-shadow:0 10px 30px rgba(0,0,0,.35)}
   .brand.small{width:58px;margin:0;box-shadow:none}
-  .serif,h1,#join .logo,#ov .big,#choose .big{font-family:"Playfair Display",Georgia,"Times New Roman",serif}
+  .serif,h1,#join .logo,#ov .big,#choose .big{font-family:inherit}
   .brandbar{display:flex;align-items:center;justify-content:center;gap:12px}
   .brandbar h1{text-align:left;letter-spacing:.06em;text-transform:none;font-size:18px;color:#fff}
   #join .logo{font-size:54px;font-weight:900;letter-spacing:.04em;line-height:1}
@@ -31,13 +30,13 @@
   #join .logo span:nth-child(3){color:var(--N)}#join .logo span:nth-child(4){color:var(--G)}
   #join .logo span:nth-child(5){color:var(--O)}
   #join p{color:var(--muted);margin:10px 0 22px}
-  input{width:100%;padding:16px;border-radius:14px;border:2px solid #6b7262;background:#23271f;color:#fff;font-size:18px;text-align:center;outline:none}
+  input{width:100%;padding:16px;border-radius:14px;border:2px solid #34508a;background:#0e1830;color:#fff;font-size:18px;text-align:center;outline:none}
   input:focus{border-color:var(--yellow)}
-  button.main{width:100%;margin-top:12px;padding:16px;border:0;border-radius:14px;background:var(--yellow);color:#2f2a1a;font-size:18px;font-weight:800}
+  button.main{width:100%;margin-top:12px;padding:16px;border:0;border-radius:14px;background:var(--yellow);color:#241a00;font-size:18px;font-weight:800}
   #err{color:#ff8b8b;min-height:20px;margin-top:8px;font-size:14px}
 
   /* topo do jogo */
-  .top{display:flex;align-items:center;gap:12px;background:#23271f;border-radius:16px;padding:10px 12px}
+  .top{display:flex;align-items:center;gap:12px;background:#0e1830;border-radius:16px;padding:10px 12px}
   .ball{width:64px;height:64px;border-radius:50%;flex:none;display:grid;place-items:center;text-align:center;line-height:1;
     background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.9) 0 6%,var(--c,#888) 28%);color:#111;font-weight:900;border:3px solid rgba(0,0,0,.15)}
   .ball small{display:block;font-size:12px;letter-spacing:.1em}
@@ -46,37 +45,37 @@
   .info{flex:1;min-width:0}
   .info .who{font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .info .st{font-size:13px;color:var(--muted);margin-top:3px}
-  .prize{display:inline-block;background:var(--yellow);color:#2f2a1a;font-weight:800;font-size:12px;border-radius:99px;padding:3px 10px;margin-top:6px}
+  .prize{display:inline-block;background:var(--yellow);color:#241a00;font-weight:800;font-size:12px;border-radius:99px;padding:3px 10px;margin-top:6px}
 
   /* cartela */
   .board{background:var(--card);border-radius:20px;padding:10px;box-shadow:0 10px 30px rgba(0,0,0,.4)}
   .grid{display:grid;grid-template-columns:26px repeat(5,minmax(0,1fr));gap:6px}
   .rl{display:grid;place-items:center;border-radius:8px;color:#fff;font-weight:900;font-size:16px}
   .toast{position:fixed;left:12px;right:12px;top:10px;z-index:11;background:#fff;color:var(--ink);border-radius:14px;padding:12px 14px;font-weight:700;font-size:15px;text-align:center;box-shadow:0 8px 24px rgba(0,0,0,.45)}
-  #choose{position:fixed;inset:0;background:rgba(28,31,26,.95);display:grid;place-items:center;text-align:center;padding:24px;z-index:12}
+  #choose{position:fixed;inset:0;background:rgba(10,15,32,.95);display:grid;place-items:center;text-align:center;padding:24px;z-index:12}
   #choose .big{font-size:30px;font-weight:900;color:var(--yellow);line-height:1.1}
   #choose p{font-size:17px;margin:12px 0 18px}
   #choose button{display:block;width:100%;margin-top:10px;padding:16px;border:0;border-radius:14px;font-size:17px;font-weight:800;background:#fff;color:var(--ink)}
-  #choose button.a{background:var(--yellow);color:#2f2a1a}
+  #choose button.a{background:var(--yellow);color:#241a00}
   .hd{display:grid;place-items:center;height:42px;border-radius:12px;color:#fff;font-weight:900;font-size:24px}
-  .cell{aspect-ratio:1;border-radius:14px;border:0;background:#e6e5dc;color:var(--ink);font-size:clamp(22px,7.2vw,32px);font-weight:800;
+  .cell{aspect-ratio:1;border-radius:14px;border:0;background:#eef2fb;color:var(--ink);font-size:clamp(22px,7.2vw,32px);font-weight:800;
     position:relative;display:grid;place-items:center;transition:transform .12s}
   .cell:active{transform:scale(.92)}
   .cell.called{box-shadow:inset 0 0 0 3px var(--yellow);animation:pulse 1.4s infinite}
   .cell.mark{background:var(--c);color:#fff;box-shadow:none;animation:none}
   .cell.mark::after{content:"";position:absolute;inset:7px;border-radius:50%;border:3px solid rgba(255,255,255,.55)}
   .cell.shake{animation:shake .3s}
-  @keyframes pulse{50%{box-shadow:inset 0 0 0 3px var(--yellow),0 0 0 4px rgba(227,194,122,.35)}}
+  @keyframes pulse{50%{box-shadow:inset 0 0 0 3px var(--yellow),0 0 0 4px rgba(255,196,0,.35)}}
   @keyframes shake{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
 
-  .hist{background:#23271f;border-radius:16px;padding:10px 12px}
+  .hist{background:#0e1830;border-radius:16px;padding:10px 12px}
   .hist h2{margin:0 0 8px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
   .chips{display:flex;flex-wrap:wrap;gap:6px}
   .chip{min-width:38px;padding:6px 0;border-radius:99px;text-align:center;font-weight:800;font-size:14px;color:#111;background:var(--c)}
   .near{font-size:14px;text-align:center;color:var(--yellow);min-height:20px;font-weight:700}
 
   /* vitória */
-  #ov{position:fixed;inset:0;background:rgba(28,31,26,.92);display:grid;place-items:center;text-align:center;padding:24px;z-index:9}
+  #ov{position:fixed;inset:0;background:rgba(10,15,32,.92);display:grid;place-items:center;text-align:center;padding:24px;z-index:9}
   #ov .big{font-size:54px;font-weight:900;color:var(--yellow);line-height:1.05}
   #ov p{font-size:18px;margin:10px 0 24px}
   #ov button{padding:14px 30px;border-radius:14px;border:0;background:#fff;font-weight:800;font-size:16px}
@@ -90,7 +89,6 @@
 <div class="wrap">
 
   <section id="join">
-    <img class="brand" src="<?!= include('Logo') ?>" alt="">
     <div class="logo"><span>B</span><span>I</span><span>N</span><span>G</span><span>O</span></div>
     <p><span class="evt">Bingo</span> — digite seu nome para pegar sua cartela</p>
     <form id="f" onsubmit="return false">
@@ -101,7 +99,7 @@
   </section>
 
   <section id="game" class="hide" style="display:flex;flex-direction:column;gap:12px">
-    <div class="brandbar"><img class="brand small" src="<?!= include('Logo') ?>" alt=""><h1 class="evt"></h1></div>
+    <div class="brandbar"><h1 class="evt"></h1></div>
     <div class="top">
       <div class="ball empty" id="lastBall"><span>—</span></div>
       <div class="info">
@@ -127,7 +125,7 @@
 <div id="ov" class="hide"><div><div class="big" id="ovT"></div><p id="ovP"></p><button id="ovB">Continuar</button></div></div>
 
 <script>
-const LET = 'BINGO', COL = ['#6f8a9a', '#b8735a', '#c9a14a', '#7f9a6b', '#a7768a'];
+const LET = 'BINGO', COL = ['#2f80ed', '#eb5757', '#f2c94c', '#27ae60', '#f2994a'];
 const $ = (id) => document.getElementById(id);
 const colorOf = (n) => COL[Math.min(4, Math.floor((n - 1) / 15))];
 const letterOf = (n) => LET[Math.min(4, Math.floor((n - 1) / 15))];
@@ -195,7 +193,7 @@ function processEvents() {
   seenEv = S.events.length;
 }
 function showMine(e) {
-  $('ovT').textContent = '🎉 VOCÊ GANHOU!'; $('ovT').style.color = '#e3c27a';
+  $('ovT').textContent = '🎉 VOCÊ GANHOU!'; $('ovT').style.color = '#ffc400';
   $('ovP').textContent = `${e.label} — parabéns, ${me.name}!`;
   $('ov').classList.remove('hide'); confetti(); if (navigator.vibrate) navigator.vibrate([200, 80, 200, 80, 400]);
 }
